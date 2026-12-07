@@ -16,7 +16,8 @@ public class DiscountCalculator {
     public DiscountCalculator() {
         this(Arrays.asList(
                 new RegularDiscountPolicy(),
-                new PremiumDiscountPolicy()
+                new PremiumDiscountPolicy(),
+                new VipDiscountPolicy()
         ));
     }
 
