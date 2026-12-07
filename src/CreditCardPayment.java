@@ -1,3 +1,9 @@
+/**
+ * Immediate payment modality that collects the full order amount at checkout.
+ */
 public class CreditCardPayment extends Payment {
-    public long pay(long amountCents) { return amountCents; }
+    @Override
+    protected long executePayment(long amountCents) {
+        return amountCents;
+    }
 }

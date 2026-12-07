@@ -1,4 +1,9 @@
+/**
+ * Deferred payment modality that records the obligation and collects 0 cents today.
+ */
 public class DeferredPayment extends Payment {
-    // Deferred orders collect nothing today.
-    public long pay(long amountCents) { return 0; }
+    @Override
+    protected long executePayment(long amountCents) {
+        return 0;
+    }
 }
