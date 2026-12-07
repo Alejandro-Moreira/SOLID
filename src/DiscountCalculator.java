@@ -1,11 +1,45 @@
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * Calculates the final order amount by delegating to extensible discount policies.
+ */
 public class DiscountCalculator {
-    public long finalAmount(Order order) {
-        int percentage = 0;
-        if (order.getCustomerType().equals("REGULAR")) {
-            percentage = 5;
-        } else if (order.getCustomerType().equals("PREMIUM")) {
-            percentage = 10;
+    private final List<DiscountPolicy> policies;
+    private final DiscountPolicy defaultPolicy;
+
+    /**
+     * Creates a calculator with the built-in discount policies.
+     */
+    public DiscountCalculator() {
+        this(Arrays.asList(
+                new RegularDiscountPolicy(),
+                new PremiumDiscountPolicy()
+        ));
+    }
+
+    /**
+     * Creates a calculator with a custom ordered list of discount policies.
+     */
+    public DiscountCalculator(List<DiscountPolicy> policies) {
+        if (policies == null) {
+            throw new IllegalArgumentException("Policies list cannot be null");
         }
-        return order.getTotalCents() - order.getTotalCents() * percentage / 100;
+        this.policies = Collections.unmodifiableList(new ArrayList<>(policies));
+        this.defaultPolicy = new NoDiscountPolicy();
+    }
+
+    /**
+     * Returns the final amount in cents for the given order.
+     */
+    public long finalAmount(Order order) {
+        for (DiscountPolicy policy : policies) {
+            if (policy.supports(order.getCustomerType())) {
+                return policy.apply(order.getTotalCents());
+            }
+        }
+        return defaultPolicy.apply(order.getTotalCents());
     }
 }
