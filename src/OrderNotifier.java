@@ -1,20 +1,20 @@
 /**
- * Formats and sends order confirmation messages through a notification service.
+ * Formats and sends order confirmation messages through an email sender.
  */
 public class OrderNotifier {
-    private final NotificationService notificationService;
+    private final EmailSender emailSender;
 
     /**
-     * Creates an order notifier backed by the provided notification service.
+     * Creates an order notifier backed by the provided email sender.
      */
-    public OrderNotifier(NotificationService notificationService) {
-        this.notificationService = notificationService;
+    public OrderNotifier(EmailSender emailSender) {
+        this.emailSender = emailSender;
     }
 
     /**
      * Sends an order confirmation notification for the given order.
      */
     public void notifyOrderConfirmed(Order order) {
-        notificationService.sendEmail("Order confirmed: " + order.getId());
+        emailSender.sendEmail("Order confirmed: " + order.getId());
     }
 }
