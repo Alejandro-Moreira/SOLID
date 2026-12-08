@@ -53,6 +53,20 @@ public class OrderManagementTest {
         new OrderNotifier(spyEmail).notifyOrderConfirmed(vip);
         check("ISP email sender confirmation", "Order confirmed: T4".equals(capturedEmail[0]));
 
+        OrderRepository alternativeRepository = new ListOrderRepository();
+        OrderService alternativeService = new OrderService(
+                alternativeRepository,
+                calculator,
+                new InvoiceGenerator(),
+                new OrderNotifier(message -> {})
+        );
+        Order alternativeOrder = new Order("T6", 10000, "REGULAR");
+        long alternativeCollected = alternativeService.processOrder(
+                alternativeOrder, new CreditCardPayment());
+        check("DIP alternative repository substitution",
+                alternativeCollected == 9500
+                        && alternativeService.findOrder("T6") == alternativeOrder);
+
         System.out.println("Passed: " + passed);
     }
 }
