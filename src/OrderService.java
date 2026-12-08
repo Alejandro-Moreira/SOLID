@@ -1,8 +1,27 @@
+import java.util.Objects;
+
+/**
+ * Coordinates the order processing workflow using injected abstractions.
+ */
 public class OrderService {
-    private final MemoryOrderRepository repository = new MemoryOrderRepository();
-    private final DiscountCalculator discounts = new DiscountCalculator();
-    private final InvoiceGenerator invoiceGenerator = new InvoiceGenerator();
-    private final OrderNotifier notifier = new OrderNotifier(new EmailNotification());
+    private final OrderRepository repository;
+    private final DiscountCalculator discounts;
+    private final InvoiceGenerator invoiceGenerator;
+    private final OrderNotifier notifier;
+
+    /**
+     * Creates an OrderService with all required collaborators injected.
+     */
+    public OrderService(
+            OrderRepository repository,
+            DiscountCalculator discounts,
+            InvoiceGenerator invoiceGenerator,
+            OrderNotifier notifier) {
+        this.repository = Objects.requireNonNull(repository, "repository must not be null");
+        this.discounts = Objects.requireNonNull(discounts, "discounts must not be null");
+        this.invoiceGenerator = Objects.requireNonNull(invoiceGenerator, "invoiceGenerator must not be null");
+        this.notifier = Objects.requireNonNull(notifier, "notifier must not be null");
+    }
 
     public long processOrder(Order order, Payment payment) {
         long amount = discounts.finalAmount(order);
@@ -13,5 +32,7 @@ public class OrderService {
         return collected;
     }
 
-    public Order findOrder(String id) { return repository.find(id); }
+    public Order findOrder(String id) {
+        return repository.find(id);
+    }
 }
