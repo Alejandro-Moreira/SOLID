@@ -1,3 +1,5 @@
+import java.util.Arrays;
+
 public class OrderManagementTest {
     private static int passed;
     private static void check(String name, boolean condition) {
@@ -23,6 +25,34 @@ public class OrderManagementTest {
         check("Stored regular order", service.findOrder("T1") == regular);
         check("Stored deferred order", service.findOrder("T2") == premium);
         check("Unknown order", service.findOrder("missing") == null);
+
+        // Additional SOLID verification scenarios
+        Order vip = new Order("T4", 10000, "VIP");
+        check("VIP discount", calculator.finalAmount(vip) == 8000);
+        check("VIP immediate payment", service.processOrder(vip, new CreditCardPayment()) == 8000);
+
+        DiscountCalculator customCalculator = new DiscountCalculator(Arrays.asList(
+                new PercentageDiscountPolicy("EMPLOYEE", 30)
+        ));
+        check("Custom OCP discount policy", customCalculator.finalAmount(new Order("T5", 10000, "EMPLOYEE")) == 7000);
+
+        InvoiceGenerator invoiceGenerator = new InvoiceGenerator();
+        check("SRP invoice generation", invoiceGenerator.generate(vip, 8000, 8000)
+                .equals("INVOICE T4 | total cents=8000 | collected cents=8000"));
+
+        boolean rejectedNonPositive = false;
+        try {
+            new CreditCardPayment().pay(0);
+        } catch (IllegalArgumentException ex) {
+            rejectedNonPositive = true;
+        }
+        check("LSP payment positive precondition", rejectedNonPositive);
+
+        final String[] capturedEmail = new String[1];
+        EmailSender spyEmail = message -> capturedEmail[0] = message;
+        new OrderNotifier(spyEmail).notifyOrderConfirmed(vip);
+        check("ISP email sender confirmation", "Order confirmed: T4".equals(capturedEmail[0]));
+
         System.out.println("Passed: " + passed);
     }
 }
