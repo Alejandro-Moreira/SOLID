@@ -93,11 +93,18 @@ La clase `OrderManagementTest` utiliza Java puro. Cada comprobación exitosa imp
 | Stored regular order | Pedido regular recuperable |
 | Stored deferred order | Pedido diferido recuperable |
 | Unknown order | Resultado nulo para un pedido inexistente |
+| VIP discount | Total de 8000 centavos para un pedido de 10000 |
+| VIP immediate payment | Cobro de 8000 centavos |
+| Custom OCP discount policy | Política adicional aplicada correctamente |
+| SRP invoice generation | Factura formateada por `InvoiceGenerator` |
+| LSP payment positive precondition | Rechazo de un importe no positivo |
+| ISP email sender confirmation | Confirmación enviada por `EmailSender` |
+| DIP alternative repository substitution | Pedido procesado y recuperado con `ListOrderRepository` |
 
-Al finalizar correctamente, aparece:
+Se conservan las ocho comprobaciones originales y se ejecutan siete escenarios adicionales. En total, al finalizar correctamente aparece:
 
 ```text
-Passed: 8
+Passed: 15
 ```
 
 También se imprimen las facturas y notificaciones correspondientes a los pedidos de prueba.
